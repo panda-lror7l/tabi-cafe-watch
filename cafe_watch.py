@@ -4,7 +4,7 @@
 - 설정은 환경변수로 받습니다 (cafe.yml 에서 지정)
 - 이미 본 글 목록은 state.json 에 저장합니다
 - 처음 실행할 때는 기존 글을 알림 없이 기록만 합니다
-- python3 cafe_watch.py --test  : 웹훅으로 테스트 메시지만 보냅니다
+- python3 cafe_watch.py --test  : 최근 5페이지에서 지난 글 하나를 찾아 [테스트] 표시로 전송
 """
 import json
 import os
@@ -64,11 +64,11 @@ def http(url, data=None, headers=None, retries=2):
     raise last
 
 
-def fetch_articles(per_page=50):
+def fetch_articles(per_page=50, page=1):
     q = urllib.parse.urlencode({
         "search.clubid": CLUB_ID,
         "search.queryType": "lastArticle",
-        "search.page": "1",
+        "search.page": str(page),
         "search.perPage": str(per_page),
     })
     raw = http(f"{API}?{q}", headers={"Accept-Language": "ko-KR,ko;q=0.9"})
@@ -121,11 +121,32 @@ def main():
         if not WEBHOOK:
             print("DISCORD_WEBHOOK_URL 이 비어 있습니다 (Secrets 확인)")
             return 1
-        send_discord({
-            "content": "@everyone 카페 알림 테스트: 웹훅 연결이 정상입니다.",
-            "allowed_mentions": {"parse": ["everyone"]},
-        })
-        print("테스트 메시지 전송 완료")
+        # 최근 5페이지를 훑어 지켜보는 작성자의 가장 최근 글을 실제로 받아 전송합니다.
+        found = None
+        for page in range(1, 6):
+            try:
+                arts = fetch_articles(page=page)
+            except Exception as e:
+                print(f"{page}페이지 조회 실패: {e}")
+                arts = []
+            found = next((a for a in arts if watched(a)), None)
+            print(f"{page}페이지 {len(arts)}건 확인" + (f" -> 발견 {found['id']}" if found else ""))
+            if found:
+                break
+            time.sleep(1)
+
+        if found:
+            payload = embed(found)
+            e = payload["embeds"][0]
+            e["title"] = "[테스트] " + e["title"]
+            send_discord(payload)
+            print("지난 글 알림 전송 완료:", found["id"], found["subject"][:40])
+        else:
+            send_discord({
+                "content": "@everyone 카페 알림 테스트: 웹훅 연결이 정상입니다.",
+                "allowed_mentions": {"parse": ["everyone"]},
+            })
+            print("테스트 메시지 전송 완료 (5페이지 안에서 지난 글을 찾지 못함)")
         return 0
 
     st = load_state()
