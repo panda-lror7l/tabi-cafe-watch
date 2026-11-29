@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""네이버 카페 특정 작성자 새 글 -> 디스코드 웹훅 알림 (GitHub Actions용)
+"""네이버 카페 특정 작성자 새 글 -> 디스코드 봇(tabi bot) 알림 (GitHub Actions용)
 
 - 설정은 환경변수로 받습니다 (cafe.yml 에서 지정)
+  DISCORD_TOKEN      : 디스코드 봇 토큰 (Secrets)
+  DISCORD_CHANNEL_ID : 알림을 보낼 채널 ID (Secrets)
 - 이미 본 글 목록은 state.json 에 저장합니다
 - 처음 실행할 때는 기존 글을 알림 없이 기록만 합니다
 - python3 cafe_watch.py --test  : 최근 5페이지에서 지난 글 하나를 찾아 [테스트] 표시로 전송
@@ -18,9 +20,12 @@ from datetime import date, timedelta
 CLUB_ID = os.getenv("CAFE_CLUB_ID", "29424353")
 CAFE_NAME = os.getenv("CAFE_URL_NAME", "tteokbokk1")
 WRITERS = [w.strip().lower() for w in os.getenv("CAFE_WRITERS", "아라하시 타비").split(",") if w.strip()]
-WEBHOOK = os.getenv("DISCORD_WEBHOOK_URL", "").strip()
+TOKEN = os.getenv("DISCORD_TOKEN", "").strip()
+CHANNEL_ID = os.getenv("DISCORD_CHANNEL_ID", "").strip()
 
 API = "https://apis.naver.com/cafe-web/cafe2/ArticleListV2dot1.json"
+DISCORD_API = "https://discord.com/api/v10"
+DISCORD_UA = "DiscordBot (https://github.com/panda-lror7l/tabi-cafe-watch, 1.0)"
 STATE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state.json")
 UA = "Mozilla/5.0"
 HEARTBEAT_DAYS = 7  # 저장소 활동이 끊겨 스케줄이 꺼지지 않게 주 1회 기록
@@ -94,9 +99,47 @@ def watched(a):
     return a["nickname"].strip().lower() in WRITERS or a["writer_id"].strip().lower() in WRITERS
 
 
+def bot_ready():
+    """토큰/채널 설정 확인. 문제가 있으면 설명을 돌려줍니다."""
+    if not TOKEN:
+        return "DISCORD_TOKEN 이 비어 있습니다 (Secrets 확인)"
+    if not CHANNEL_ID:
+        return "DISCORD_CHANNEL_ID 가 비어 있습니다 (Secrets 확인)"
+    return None
+
+
 def send_discord(payload):
-    http(WEBHOOK, data=json.dumps(payload).encode("utf-8"),
-         headers={"Content-Type": "application/json"})
+    """봇 API로 채널에 메시지를 보냅니다. (HTTP 상태코드, 응답 본문)을 돌려줍니다."""
+    url = f"{DISCORD_API}/channels/{CHANNEL_ID}/messages"
+    data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bot {TOKEN}",
+        "User-Agent": DISCORD_UA,
+    }
+    last = None
+    for _ in range(3):
+        req = urllib.request.Request(url, data=data, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return r.status, r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", "replace")[:300]
+            last = f"HTTP {e.code} {detail}"
+            if e.code == 429:
+                try:
+                    wait = float(json.loads(detail).get("retry_after", 2))
+                except Exception:
+                    wait = 2
+                time.sleep(min(wait, 10))
+                continue
+            if 400 <= e.code < 500:
+                raise RuntimeError(last)
+            time.sleep(2)
+        except Exception as e:
+            last = str(e)
+            time.sleep(2)
+    raise RuntimeError(f"전송 실패: {last}")
 
 
 def embed(a):
@@ -113,13 +156,23 @@ def embed(a):
         "content": "@everyone",
         "allowed_mentions": {"parse": ["everyone"]},
         "embeds": [e],
+        "components": [
+            {
+                "type": 1,
+                "components": [
+                    {"type": 2, "style": 5, "label": "링크", "url": a["url"]},
+                ],
+            }
+        ],
     }
 
 
 def main():
+    problem = bot_ready()
+
     if "--test" in sys.argv:
-        if not WEBHOOK:
-            print("DISCORD_WEBHOOK_URL 이 비어 있습니다 (Secrets 확인)")
+        if problem:
+            print(problem)
             return 1
         # 최근 5페이지를 훑어 지켜보는 작성자의 가장 최근 글을 실제로 받아 전송합니다.
         found = None
@@ -137,16 +190,15 @@ def main():
 
         if found:
             payload = embed(found)
-            e = payload["embeds"][0]
-            e["title"] = "[테스트] " + e["title"]
-            send_discord(payload)
-            print("지난 글 알림 전송 완료:", found["id"], found["subject"][:40])
+            payload["embeds"][0]["title"] = "[테스트] " + payload["embeds"][0]["title"]
+            status, _ = send_discord(payload)
+            print(f"지난 글 알림 전송 완료 (HTTP {status}):", found["id"], found["subject"][:40])
         else:
-            send_discord({
-                "content": "@everyone 카페 알림 테스트: 웹훅 연결이 정상입니다.",
+            status, _ = send_discord({
+                "content": "@everyone 카페 알림 테스트: 봇 연결이 정상입니다.",
                 "allowed_mentions": {"parse": ["everyone"]},
             })
-            print("테스트 메시지 전송 완료 (5페이지 안에서 지난 글을 찾지 못함)")
+            print(f"테스트 메시지 전송 완료 (HTTP {status}) (5페이지 안에서 지난 글을 찾지 못함)")
         return 0
 
     st = load_state()
@@ -159,8 +211,8 @@ def main():
         return 0
 
     new = [a for a in reversed(articles) if a["id"] not in seen]
-    if not first and not WEBHOOK and any(watched(a) for a in new):
-        print("DISCORD_WEBHOOK_URL 이 비어 있습니다 (Secrets 확인)")
+    if not first and any(watched(a) for a in new) and problem:
+        print(problem)
         return 1
 
     done = []
@@ -169,9 +221,9 @@ def main():
             done.append(a["id"])
             continue
         try:
-            send_discord(embed(a))
+            status, _ = send_discord(embed(a))
             done.append(a["id"])
-            print("알림 전송:", a["id"], a["subject"][:30])
+            print(f"알림 전송 (HTTP {status}):", a["id"], a["subject"][:30])
         except Exception as e:
             # 전송에 실패한 글은 기록하지 않아서 다음 실행 때 다시 시도합니다
             print("알림 전송 실패:", a["id"], e)
