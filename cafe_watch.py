@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""네이버 카페 특정 작성자 새 글 -> 디스코드 웹훅 알림 (GitHub Actions용)
+
+- 설정은 환경변수로 받습니다 (cafe.yml 에서 지정)
+- 이미 본 글 목록은 state.json 에 저장합니다
+- 처음 실행할 때는 기존 글을 알림 없이 기록만 합니다
+- python3 cafe_watch.py --test  : 웹훅으로 테스트 메시지만 보냅니다
+"""
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import date, timedelta
+
+CLUB_ID = os.getenv("CAFE_CLUB_ID", "29424353")
+CAFE_NAME = os.getenv("CAFE_URL_NAME", "tteokbokk1")
+WRITERS = [w.strip().lower() for w in os.getenv("CAFE_WRITERS", "아라하시 타비").split(",") if w.strip()]
+WEBHOOK = os.getenv("DISCORD_WEBHOOK_URL", "").strip()
+
+API = "https://apis.naver.com/cafe-web/cafe2/ArticleListV2dot1.json"
+STATE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state.json")
+UA = "Mozilla/5.0"
+HEARTBEAT_DAYS = 7  # 저장소 활동이 끊겨 스케줄이 꺼지지 않게 주 1회 기록
+
+
+def load_state():
+    st = {}
+    if os.path.exists(STATE_PATH):
+        try:
+            with open(STATE_PATH, encoding="utf-8") as f:
+                st = json.load(f)
+        except Exception:
+            st = {}
+    st.setdefault("seen", [])
+    st.setdefault("heartbeat", "")
+    return st
+
+
+def save_state(st):
+    with open(STATE_PATH, "w", encoding="utf-8") as f:
+        json.dump(st, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+def http(url, data=None, headers=None, retries=2):
+    req = urllib.request.Request(url, data=data, headers={"User-Agent": UA, **(headers or {})})
+    last = None
+    for i in range(retries + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code == 429:
+                time.sleep(min(float(e.headers.get("Retry-After", "2")), 10))
+            elif 400 <= e.code < 500:
+                raise
+        except Exception as e:
+            last = e
+        time.sleep(2)
+    raise last
+
+
+def fetch_articles(per_page=50):
+    q = urllib.parse.urlencode({
+        "search.clubid": CLUB_ID,
+        "search.queryType": "lastArticle",
+        "search.page": "1",
+        "search.perPage": str(per_page),
+    })
+    raw = http(f"{API}?{q}", headers={"Accept-Language": "ko-KR,ko;q=0.9"})
+    data = json.loads(raw.decode("utf-8"))
+    items = ((data.get("message") or {}).get("result") or {}).get("articleList") or []
+    out = []
+    for a in items:
+        aid = a.get("articleId")
+        if not aid:
+            continue
+        out.append({
+            "id": str(aid),
+            "subject": a.get("subject") or "",
+            "nickname": a.get("writerNickname") or a.get("nickname") or "",
+            "writer_id": str(a.get("writerId") or a.get("memberKey") or ""),
+            "image": a.get("representImage") or None,
+            "url": f"https://cafe.naver.com/{CAFE_NAME}/{aid}",
+        })
+    return out
+
+
+def watched(a):
+    return a["nickname"].strip().lower() in WRITERS or a["writer_id"].strip().lower() in WRITERS
+
+
+def send_discord(payload):
+    http(WEBHOOK, data=json.dumps(payload).encode("utf-8"),
+         headers={"Content-Type": "application/json"})
+
+
+def embed(a):
+    e = {
+        "title": f"{a['nickname'] or a['writer_id']}님의 새 글",
+        "description": a["subject"],
+        "url": a["url"],
+        "color": 0x5EC6D8,
+        "author": {"name": "네이버 카페"},
+    }
+    if a["image"]:
+        e["image"] = {"url": a["image"]}
+    return {"embeds": [e]}
+
+
+def main():
+    if "--test" in sys.argv:
+        if not WEBHOOK:
+            print("DISCORD_WEBHOOK_URL 이 비어 있습니다 (Secrets 확인)")
+            return 1
+        send_discord({"content": "카페 알림 테스트: 웹훅 연결이 정상입니다."})
+        print("테스트 메시지 전송 완료")
+        return 0
+
+    st = load_state()
+    seen = set(st["seen"])
+    first = not seen
+
+    articles = fetch_articles()
+    if not articles:
+        print("글 목록을 받지 못했습니다 (네이버 응답이 비어 있음)")
+        return 0
+
+    new = [a for a in reversed(articles) if a["id"] not in seen]
+    if not first and not WEBHOOK and any(watched(a) for a in new):
+        print("DISCORD_WEBHOOK_URL 이 비어 있습니다 (Secrets 확인)")
+        return 1
+
+    done = []
+    for a in new:
+        if first or not watched(a):
+            done.append(a["id"])
+            continue
+        try:
+            send_discord(embed(a))
+            done.append(a["id"])
+            print("알림 전송:", a["id"], a["subject"][:30])
+        except Exception as e:
+            # 전송에 실패한 글은 기록하지 않아서 다음 실행 때 다시 시도합니다
+            print("알림 전송 실패:", a["id"], e)
+
+    changed = False
+    if done:
+        st["seen"] = (st["seen"] + done)[-500:]
+        changed = True
+        if first:
+            print(f"초기 기록 완료 ({len(done)}건, 알림 없음)")
+
+    today = date.today()
+    try:
+        last = date.fromisoformat(st["heartbeat"])
+    except Exception:
+        last = None
+    if last is None or today - last >= timedelta(days=HEARTBEAT_DAYS):
+        st["heartbeat"] = today.isoformat()
+        changed = True
+
+    if changed:
+        save_state(st)
+    print(f"확인한 글 {len(articles)}건, 새 글 {len(new)}건")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
