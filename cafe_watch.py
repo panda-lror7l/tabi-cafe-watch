@@ -121,7 +121,10 @@ def main():
         if not WEBHOOK:
             print("DISCORD_WEBHOOK_URL 이 비어 있습니다 (Secrets 확인)")
             return 1
-        send_discord({"content": "카페 알림 테스트: 웹훅 연결이 정상입니다."})
+        send_discord({
+            "content": "@everyone 카페 알림 테스트: 웹훅 연결이 정상입니다.",
+            "allowed_mentions": {"parse": ["everyone"]},
+        })
         print("테스트 메시지 전송 완료")
         return 0
 
