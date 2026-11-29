@@ -26,7 +26,8 @@ jobs:
 
       - name: Check cafe
         env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
           CAFE_CLUB_ID: "29424353"
           CAFE_URL_NAME: "tteokbokk1"
           CAFE_WRITERS: "아라하시 타비"
