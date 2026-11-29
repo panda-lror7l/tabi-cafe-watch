@@ -109,7 +109,11 @@ def embed(a):
     }
     if a["image"]:
         e["image"] = {"url": a["image"]}
-    return {"embeds": [e]}
+    return {
+        "content": "@everyone",
+        "allowed_mentions": {"parse": ["everyone"]},
+        "embeds": [e],
+    }
 
 
 def main():
