@@ -1,0 +1,42 @@
+name: chzzk-watch
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "테스트 메시지만 보내기"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chzzk-watch
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check chzzk live
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+          CHZZK_CHANNEL_ID: "a6c4ddb09cdb160478996007bff35296"
+        run: python3 chzzk_watch.py ${{ inputs.test && '--test' || '' }}
+
+      - name: Save state
+        run: |
+          if [ -n "$(git status --porcelain chzzk_state.json)" ]; then
+            git config user.name "chzzk-bot"
+            git config user.email "chzzk-bot@users.noreply.github.com"
+            git add chzzk_state.json
+            git commit -m "update chzzk state"
+            git push
+          fi
