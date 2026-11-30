@@ -4,6 +4,7 @@
 - 설정은 환경변수로 받습니다 (cafe.yml 에서 지정)
   DISCORD_TOKEN      : 디스코드 봇 토큰 (Secrets)
   DISCORD_CHANNEL_ID : 알림을 보낼 채널 ID (Secrets)
+- 최신 1~3페이지(최대 150건)를 확인합니다 (perPage 최대 50, CAFE_PAGES 로 조절)
 - 이미 본 글 목록은 state.json 에 저장합니다
 - 처음 실행할 때는 기존 글을 알림 없이 기록만 합니다
 - python3 cafe_watch.py --test  : 최근 5페이지에서 지난 글 하나를 찾아 [테스트] 표시로 전송
@@ -29,6 +30,9 @@ DISCORD_UA = "DiscordBot (https://github.com/panda-lror7l/tabi-cafe-watch, 1.0)"
 STATE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state.json")
 UA = "Mozilla/5.0"
 HEARTBEAT_DAYS = 7  # 저장소 활동이 끊겨 스케줄이 꺼지지 않게 주 1회 기록
+PAGES = int(os.getenv("CAFE_PAGES", "3"))  # 확인할 페이지 수 (perPage=50 이 최대, 3페이지 = 최신 150건)
+PAGE_DELAY = 0.3  # 페이지 사이 대기(초)
+SEEN_LIMIT = 1000  # state.json 에 남겨 두는 최근 글 수 (3페이지보다 충분히 크게)
 
 
 def load_state():
@@ -93,6 +97,39 @@ def fetch_articles(per_page=50, page=1):
             "url": f"https://cafe.naver.com/{CAFE_NAME}/{aid}",
         })
     return out
+
+
+def fetch_pages(pages=PAGES):
+    """1~pages 페이지를 순서대로 받아 id 기준 중복을 제거한 목록을 돌려줍니다."""
+    out = []
+    ids = set()
+    for page in range(1, pages + 1):
+        failed = False
+        try:
+            arts = fetch_articles(page=page)
+        except Exception as e:
+            print(f"{page}페이지 조회 실패: {e}")
+            arts, failed = [], True
+        added = 0
+        for a in arts:
+            if a["id"] in ids:
+                continue
+            ids.add(a["id"])
+            out.append(a)
+            added += 1
+        print(f"{page}페이지 {len(arts)}건 확인 (새로 추가 {added}건)")
+        if not arts and not failed:
+            break  # 더 볼 글이 없음
+        if page < pages:
+            time.sleep(PAGE_DELAY)
+    return out
+
+
+def to_int(x):
+    try:
+        return int(x)
+    except Exception:
+        return 0
 
 
 def watched(a):
@@ -204,20 +241,38 @@ def main():
     st = load_state()
     seen = set(st["seen"])
     first = not seen
+    prev_max = max((to_int(i) for i in seen), default=0)
+    # 확인 페이지를 처음 늘리는 실행인지 (1페이지 -> 3페이지)
+    prev_pages = to_int(st.get("seen_pages") or 1)
+    expand = (not first) and prev_pages < PAGES
 
-    articles = fetch_articles()
+    articles = fetch_pages()
     if not articles:
         print("글 목록을 받지 못했습니다 (네이버 응답이 비어 있음)")
         return 0
 
     new = [a for a in reversed(articles) if a["id"] not in seen]
-    if not first and any(watched(a) for a in new) and problem:
+
+    # 페이지를 늘린 첫 실행에서는, 예전에는 1페이지 밖이라 보이지 않던 기존 글이
+    # 한꺼번에 '새 글'로 잡힙니다. 이 중 아직 기록에 없는 글을 로그로 남기고,
+    # 지켜보는 작성자의 글이어도 새로 올라온 글(저장된 최신 id 이후)만 알립니다.
+    old = []
+    if expand:
+        old = [a for a in new if to_int(a["id"]) <= prev_max]
+        print(f"페이지 확장 첫 실행: 1~{PAGES}페이지에서 아직 기록 안 된 기존 글 {len(old)}건")
+        for a in old:
+            print(f"  기존 글 {a['id']} | {a['nickname'] or a['writer_id']} | {a['subject'][:40]}"
+                  + ("  <- 지켜보는 작성자 (알림 생략)" if watched(a) else ""))
+    skip_ids = {a["id"] for a in old}
+
+    to_notify = [a for a in new if watched(a) and a["id"] not in skip_ids]
+    if not first and to_notify and problem:
         print(problem)
         return 1
 
     done = []
     for a in new:
-        if first or not watched(a):
+        if first or not watched(a) or a["id"] in skip_ids:
             done.append(a["id"])
             continue
         try:
@@ -230,10 +285,13 @@ def main():
 
     changed = False
     if done:
-        st["seen"] = (st["seen"] + done)[-500:]
+        st["seen"] = (st["seen"] + done)[-SEEN_LIMIT:]
         changed = True
         if first:
             print(f"초기 기록 완료 ({len(done)}건, 알림 없음)")
+    if to_int(st.get("seen_pages") or 0) != PAGES:
+        st["seen_pages"] = PAGES
+        changed = True
 
     today = date.today()
     try:
@@ -246,7 +304,7 @@ def main():
 
     if changed:
         save_state(st)
-    print(f"확인한 글 {len(articles)}건, 새 글 {len(new)}건")
+    print(f"확인한 글 {len(articles)}건, 새 글 {len(new)}건, 알림 대상 {len(to_notify)}건")
     return 0
 
 
