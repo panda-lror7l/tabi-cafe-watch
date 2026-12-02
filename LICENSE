@@ -1,0 +1,153 @@
+Panda-LrOr7l Custom Source License (Non-Publication, Attribution Required)
+
+Copyright (c) 2026 panda-lror7l. All rights reserved except as expressly granted below.
+
+Repository: tabi-cafe-watch — https://github.com/panda-lror7l/tabi-cafe-watch
+Copyright Holder: panda-lror7l (https://github.com/panda-lror7l)
+
+This Custom Source License (the "License") governs the software, source code and
+documentation contained in this repository (the "Software"). This is not the MIT
+License, and it is not an OSI-approved open source license. Only the rights
+expressly granted below are granted; all other rights are reserved by the
+Copyright Holder. Where this License and any other statement about the licensing
+of the Software differ, this License prevails.
+
+본 커스텀 소스 라이선스(이하 "본 라이선스")는 이 저장소에 포함된 소프트웨어·소스 코드·
+문서(이하 "본 소프트웨어")의 이용에 적용됩니다. 본 라이선스는 MIT 라이선스가 아니며,
+OSI가 승인한 오픈소스 라이선스가 아닙니다. 아래에 명시적으로 허용된 권리만 부여되며,
+그 밖의 모든 권리는 원저작자에게 유보됩니다. 본 소프트웨어의 라이선스에 관한 다른 표시와
+본 라이선스가 다를 경우 본 라이선스가 우선합니다.
+
+
+1. PERMITTED ACTIONS — 허용되는 범위
+
+1.1 Subject to full and continued compliance with this License, any person may,
+    for non-commercial and personal purposes only:
+    (a) use the Software;
+    (b) copy the Software;
+    (c) modify the Software; and
+    (d) merge the Software, in whole or in part, into another work.
+
+1.2 본 라이선스를 모두 준수하는 조건에서, 누구든지 비상업적·개인적 목적에 한하여 본
+    소프트웨어를 사용(Use)·복사(Copy)·수정(Modify)·병합(Merge)할 수 있습니다.
+
+1.3 Commercial use of any kind, and any publication as defined in Section 2.1,
+    require the prior express written permission of the Copyright Holder. Use
+    going beyond Section 1.1 is not permitted.
+
+1.4 상업적 이용과 제2.1조에서 정한 출판은 원저작자의 명시적인 사전 서면 허가를 받아야
+    합니다. 제1.1조의 범위를 넘는 이용은 허용되지 않습니다.
+
+
+2. STRICT PROHIBITIONS — 배포·출판 제한
+
+2.1 No Publication — 출판 금지
+
+    Without the express prior written permission of the Copyright Holder
+    (panda-lror7l), you must not publish the Software, or any copy, modification
+    or derivative work of it, in whole or in part, in any medium or form,
+    including but not limited to printed matter, e-books, commercial packages,
+    paid services, and any commercial or for-profit sale, licensing or provision
+    of the Software or of works derived from it.
+
+    원저작자(panda-lror7l)의 명시적인 사전 서면 허가 없이 본 소프트웨어 또는 그 복제물·
+    파생물을 인쇄물, 전자책, 상업용 패키지, 유료 서비스 등의 형태로 출판(Publish)하거나,
+    상업적·영리적 목적으로 판매·라이선스·제공하는 행위를 엄격히 금지합니다.
+
+2.2 Attribution and Notice on Redistribution — 원작자 표시 의무 및 무단 재배포 금지
+
+    Non-commercial distribution or sharing of the Software, or of results produced
+    with it, is permitted only if all of the following are kept unmodified:
+    (a) the name or handle of the original author, "panda-lror7l";
+    (b) the source of the original repository,
+        https://github.com/panda-lror7l/tabi-cafe-watch; and
+    (c) the complete text of this License together with all copyright and notice
+        statements;
+    and all of the above must be displayed in a prominent place, in a form that a
+    recipient can readily find and read.
+
+    비상업적 범위에서 본 소프트웨어나 그 결과물을 배포·공유하는 경우에도, 원작자
+    (panda-lror7l)의 성명 또는 핸들, 원본 저장소 출처
+    (https://github.com/panda-lror7l/tabi-cafe-watch), 그리고 본 라이선스 전문과 모든 저작권·
+    고지사항을 수정 없이 눈에 잘 띄는 위치에 그대로 표시·포함해야 합니다.
+
+2.3 No False Authorship — 원작자 사칭 금지
+
+    You must not remove, obscure or alter the attribution required by Section 2.2,
+    and you must not present the Software, or any part of it, as your own creation.
+    You may state that you have modified it, provided the original author is
+    credited as required by Section 2.2.
+
+    제2.2조에서 요구하는 원작자 표시를 누락·삭제·변조하거나, 본 소프트웨어 또는 그 일부를
+    자신이 만든 것처럼 표시·사칭하는 행위를 금지합니다. 제2.2조에 따라 원작자를 밝히는
+    경우에는 수정했다고 적는 것이 허용됩니다.
+
+2.4 No Violation and Automatic Termination — 라이선스 위반 금지 및 권리 자동 소멸
+
+    Any breach of this License immediately and automatically terminates, without
+    notice and without any further act, all rights granted to you under this
+    License, including the rights granted in Section 1.1. Upon termination you
+    must stop all use and destroy or delete all copies and derivative works in
+    your possession or control. Termination does not limit any claim, remedy or
+    liability the Copyright Holder may have under applicable copyright law.
+
+    본 라이선스의 어느 조항이라도 위반하는 경우, 별도의 통지나 절차 없이 본 라이선스에
+    따라 부여된 모든 권리(제1.1조의 권리 포함)가 즉시 자동으로 종료됩니다. 종료 시 귀하는
+    모든 이용을 중단하고 보유·관리 중인 복제물과 파생물을 파기·삭제해야 합니다. 이러한
+    종료는 원저작자가 관련 저작권법령에 따라 가질 수 있는 청구·구제·책임을 제한하지
+    않습니다.
+
+2.5 No Trademark Rights — 상표권 미부여
+
+    This License grants no right to use the names, handles, logos or marks of the
+    Copyright Holder, except to the extent that Section 2.2 requires their use.
+
+    본 라이선스는 제2.2조에서 요구하는 범위를 제외하고 원저작자의 이름·핸들·로고·표장을
+    사용할 권리를 부여하지 않습니다.
+
+
+3. DISCLAIMER OF WARRANTY AND LIMITATION OF LIABILITY — 무보증 및 책임의 제한
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NONINFRINGEMENT. IN NO EVENT SHALL
+THE AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+본 소프트웨어는 "있는 그대로(AS IS)" 제공되며, 상품성·특정 목적에의 적합성·권원·비침해를
+포함하여 어떠한 종류의 명시적·묵시적 보증도 하지 않습니다. 원저작자는 계약·불법행위·그
+밖의 어떠한 이유로도 본 소프트웨어의 사용 또는 그 밖의 이용과 관련하여 발생하는 어떠한
+청구·손해·책임에 대해서도 책임을 지지 않습니다.
+
+
+4. THIRD-PARTY RIGHTS — 제3자 권리
+
+4.1 Nothing in this License grants any right to content, data or materials owned
+    by third parties, whether included in this repository or accessed through it.
+    All rights in that content belong to the respective rights holders, and this
+    License grants no right to it.
+
+4.2 본 라이선스는 이 저장소에 포함되었거나 이를 통해 접근하는 제3자 소유의 콘텐츠·
+    데이터·자료에 대한 어떠한 권리도 부여하지 않습니다. 그러한 콘텐츠의 모든 권리는 해당
+    권리자에게 있습니다.
+
+
+5. GENERAL — 일반 조항
+
+5.1 This License is the entire agreement concerning the licensing of the
+    Software and replaces any earlier statement on the same subject.
+5.2 If any provision is held unenforceable, the remaining provisions remain in
+    force and the unenforceable provision is applied to the fullest extent
+    permitted by law.
+5.3 A failure to enforce any provision is not a waiver of that provision.
+5.4 This License is provided in Korean and English together; in case of any
+    conflict of interpretation, the Korean text prevails.
+
+5.1 본 라이선스는 본 소프트웨어의 라이선스에 관한 완전한 합의이며, 같은 내용에 관한
+    이전의 표시를 대체합니다.
+5.2 어느 조항이 무효로 판단되더라도 나머지 조항은 계속 효력을 가지며, 해당 조항은 법이
+    허용하는 최대 범위에서 적용됩니다.
+5.3 권리를 행사하지 않았다고 해서 그 권리를 포기한 것으로 보지 않습니다.
+5.4 본 라이선스는 국문과 영문을 함께 제공하며, 해석상 충돌이 있으면 국문이 우선합니다.
