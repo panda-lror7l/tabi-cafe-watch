@@ -13,6 +13,8 @@
 - 알림 카드에는 게시판, 작성 시간, 본문 미리보기, 썸네일이 들어갑니다.
   (본문을 공개로 읽을 수 없는 글은 제목만 보냅니다)
 - 이미 본 글 목록은 state.json 에 저장합니다
+- 3번 연속 실패하면 state.json 의 guard 에 기록하고 디스코드로 점검 알림을 보냅니다
+  (같은 문제는 3시간에 한 번만, 한 번 성공하면 카운터 초기화)
 - 처음 실행할 때는 기존 글을 알림 없이 기록만 합니다
 - python3 cafe_watch.py --test  : 최근 5페이지에서 지난 글 하나를 찾아 [테스트] 표시로 전송
 """
@@ -26,6 +28,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
+
+import bot_guard
 
 
 def to_int(x):
@@ -362,6 +366,15 @@ def main():
         return 0
 
     st = load_state()
+    try:
+        return watch(st, problem)
+    except Exception as e:
+        print("실패:", type(e).__name__, e)
+        bot_guard.failure(st, e, "카페 알림 봇", send=send_discord, save=save_state)
+        return 1
+
+
+def watch(st, problem):
     seen = set(st["seen"])
     first = not seen
     prev_max = max((to_int(i) for i in seen), default=0)
@@ -372,7 +385,9 @@ def main():
     articles = fetch_pages()
     if not articles:
         print("글 목록을 받지 못했습니다 (네이버 응답이 비어 있음)")
-        return 0
+        bot_guard.failure(st, "글 목록을 받지 못했습니다 (네이버 응답이 비어 있음)", "카페 알림 봇",
+                          send=send_discord, save=save_state)
+        return 1
 
     new = [a for a in reversed(articles) if a["id"] not in seen]
 
@@ -394,6 +409,7 @@ def main():
     to_notify = [a for a in new if watched(a) and a["id"] not in skip_ids and keyword_ok(a["subject"])]
     if not first and to_notify and problem:
         print(problem)
+        bot_guard.failure(st, problem, "카페 알림 봇", send=send_discord, save=save_state)
         return 1
 
     done = []
@@ -428,6 +444,8 @@ def main():
         st["heartbeat"] = today.isoformat()
         changed = True
 
+    if bot_guard.success(st):
+        changed = True
     if changed:
         save_state(st)
     print(f"확인한 글 {len(articles)}건, 새 글 {len(new)}건, 알림 대상 {len(to_notify)}건")

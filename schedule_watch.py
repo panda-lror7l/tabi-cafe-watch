@@ -11,6 +11,7 @@
   SCHEDULE_WINDOW_MIN     : 방송 시작 몇 분 전부터 알릴지 하한 (기본 5)
   SCHEDULE_WINDOW_MAX     : ... 상한 (기본 15)
 - 기본은 꺼짐(schedule_config.json 의 notify_enabled=false)이라 아무것도 보내지 않습니다.
+- 일정 데이터를 3번 연속 받지 못하면 상태 파일의 guard 에 기록하고 점검 알림을 보냅니다.
 - 같은 방송은 한 번만 알립니다. 이 기록은 schedule_state.json(단독 실행) 또는
   chzzk_state.json 안의 schedule 항목(치지직 워크플로에서 함께 돌 때)에 남습니다.
 - python3 schedule_watch.py --test : 지금 기준으로 잡히는 방송과 보낼 내용을 출력만 합니다.
@@ -20,6 +21,8 @@ import os
 import sys
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
+
+import bot_guard
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE_PATH = os.path.join(HERE, "schedule_state.json")
@@ -354,6 +357,14 @@ def send_payload(payload):
     )
 
 
+def send_alert(payload):
+    """점검 알림은 지금 설정된 수단으로만 보냅니다. (보낼 곳이 없으면 그대로 알립니다)"""
+    ready, how = delivery_ready()
+    if not ready:
+        raise RuntimeError(how)
+    return send_payload(payload)
+
+
 def key_of(item):
     return f"{item['id']}@{item['start'].astimezone(KST).strftime('%Y%m%d%H%M')}"
 
@@ -371,7 +382,12 @@ def run(state=None, now=None, do_send=True):
     before = json.dumps(st, sort_keys=True, ensure_ascii=False)
     prune_notified(st, now)
 
-    items, _ = fetch_schedules()
+    try:
+        items, _ = fetch_schedules()
+    except Exception as e:
+        bot_guard.failure(st, e, "확정 방송 알림", send=send_alert, now=now)
+        raise
+    bot_guard.success(st)
     due = due_items(items, now)
     print(f"지켜보는 멤버: {', '.join(MEMBERS)} · 알림 구간: 시작 {WINDOW_FROM}~{WINDOW_TO}분 전")
     print(f"확인한 일정 {len(items)}건, 지금 알림 대상 {len(due)}건")
@@ -439,7 +455,12 @@ def main():
         return 0
 
     st = load_state()
-    result = run(st)
+    try:
+        result = run(st)
+    except Exception as e:
+        print("실패:", type(e).__name__, e)
+        save_state(st)
+        return 1
     if result["changed"]:
         save_state(st)
     print(f"결과: 확인 {result['checked']}건, 알림 대상 {result['due']}건, 전송 {result['sent']}건")
