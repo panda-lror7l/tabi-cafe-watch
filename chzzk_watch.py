@@ -6,6 +6,7 @@
   DISCORD_CHANNEL_ID : 알림을 보낼 채널 ID (Secrets)
   CHZZK_CHANNEL_ID   : 지켜볼 치지직 채널 ID
 - 방송이 켜진 순간(OPEN)에만 한 번 알립니다. 같은 방송이 계속 켜져 있으면 다시 보내지 않습니다.
+- 확정 방송 시작 10분 전 알림(schedule_watch.py)도 이 실행에서 함께 확인합니다.
 - python3 chzzk_watch.py --test : 지금(또는 가장 최근) 방송 정보로 [테스트] 알림을 보냅니다.
   (chzzk_state.json 은 건드리지 않습니다)
 """
@@ -16,6 +17,8 @@ import time
 import urllib.error
 import urllib.request
 from datetime import date, timedelta
+
+import schedule_watch
 
 CID = os.getenv("CHZZK_CHANNEL_ID", "a6c4ddb09cdb160478996007bff35296").strip()
 TOKEN = os.getenv("DISCORD_TOKEN", "").strip()
@@ -272,12 +275,22 @@ def run_test(problem):
 
 def run_watch():
     st = load_state()
+    changed = False
+    try:
+        if not isinstance(st.get("schedule"), dict):
+            st["schedule"] = {}
+        result = schedule_watch.run(st["schedule"])
+        if result["changed"]:
+            save_state(st)
+            changed = True
+    except Exception as e:
+        print("확정 방송 알림 실패:", type(e).__name__, e)
+
     status = fetch_live_status()
     is_live = status.get("status") == "OPEN"
     open_date = status.get("openDate") or ""
     print(f"치지직 상태: {status.get('status')} (was_live={st['was_live']}, last_open_date={st['last_open_date']!r})")
 
-    changed = False
     if is_live:
         should_notify = (not st["was_live"]) or (open_date != st["last_open_date"])
         if should_notify:

@@ -1,0 +1,352 @@
+{
+  "generated": "2026-12-03T19:00:51+09:00",
+  "source": "https://stellight.fans/api/v1/schedules (StelLight, MIT)",
+  "site": "https://stellight.fans",
+  "window": {
+    "after": "2026-12-02T00:00:00",
+    "before": "2027-01-02T23:59:59"
+  },
+  "members": [
+    {
+      "stellarId": 2,
+      "name": "아야츠노 유니",
+      "emoji": "☪️",
+      "generation": 1,
+      "debutOrder": 2
+    },
+    {
+      "stellarId": 13,
+      "name": "사키하네 후야",
+      "emoji": "💜",
+      "generation": 1,
+      "debutOrder": 3
+    },
+    {
+      "stellarId": 3,
+      "name": "시라유키 히나",
+      "emoji": "🎀",
+      "generation": 2,
+      "debutOrder": 1
+    },
+    {
+      "stellarId": 4,
+      "name": "네네코 마시로",
+      "emoji": "🧇",
+      "generation": 2,
+      "debutOrder": 2
+    },
+    {
+      "stellarId": 5,
+      "name": "아카네 리제",
+      "emoji": "🍷",
+      "generation": 2,
+      "debutOrder": 3
+    },
+    {
+      "stellarId": 6,
+      "name": "아라하시 타비",
+      "emoji": "🧭",
+      "generation": 2,
+      "debutOrder": 4
+    },
+    {
+      "stellarId": 8,
+      "name": "텐코 시부키",
+      "emoji": "⛩️",
+      "generation": 3,
+      "debutOrder": 1
+    },
+    {
+      "stellarId": 9,
+      "name": "아오쿠모 린",
+      "emoji": "🛼",
+      "generation": 3,
+      "debutOrder": 2
+    },
+    {
+      "stellarId": 10,
+      "name": "하나코 나나",
+      "emoji": "🔫",
+      "generation": 3,
+      "debutOrder": 3
+    },
+    {
+      "stellarId": 11,
+      "name": "유즈하 리코",
+      "emoji": "⚔️",
+      "generation": 3,
+      "debutOrder": 4
+    },
+    {
+      "stellarId": 14,
+      "name": "시즈키 토아",
+      "emoji": "🪦",
+      "generation": 4,
+      "debutOrder": 1
+    },
+    {
+      "stellarId": 15,
+      "name": "코가네 랑",
+      "emoji": "🐯",
+      "generation": 4,
+      "debutOrder": 2
+    },
+    {
+      "stellarId": 16,
+      "name": "하나요 히요리",
+      "emoji": "🌸",
+      "generation": 4,
+      "debutOrder": 3
+    },
+    {
+      "stellarId": 17,
+      "name": "토키노 메리",
+      "emoji": "🪡",
+      "generation": 4,
+      "debutOrder": 4
+    },
+    {
+      "stellarId": 7,
+      "name": "강지",
+      "emoji": "🥔",
+      "generation": 0,
+      "debutOrder": 1
+    }
+  ],
+  "schedules": [
+    {
+      "id": 16382,
+      "stellarId": 7,
+      "member": "강지",
+      "emoji": "🥔",
+      "title": "저챗 + 전력적 팀 전투 + TCG Card Shop Simulator + 배틀그라운드/발로란트 합방*",
+      "remark": "w. 쩡혁, 백곰파, 후추+자몽뀨(발로 합방만)",
+      "start": "2026-12-02T14:10:00"
+    },
+    {
+      "id": 16378,
+      "stellarId": 2,
+      "member": "아야츠노 유니",
+      "emoji": "☪️",
+      "title": "저챗 + 포트나이트 + 고시원 + 스텔 마크 서버 방송",
+      "remark": "",
+      "start": "2026-12-02T15:20:00"
+    },
+    {
+      "id": 16313,
+      "stellarId": 14,
+      "member": "시즈키 토아",
+      "emoji": "🪦",
+      "title": "저챗 + 공응연식 공포 진단 + 나는 아르바이트생이다!! + 스텔 마크 서버 방송",
+      "remark": "",
+      "start": "2026-12-02T15:30:00"
+    },
+    {
+      "id": 16349,
+      "stellarId": 6,
+      "member": "아라하시 타비",
+      "emoji": "🧭",
+      "title": "저챗 + 카페 탐방 + DUB NIGHT LIVE 합방*",
+      "remark": "*w. 히나, 시로, 리제",
+      "start": "2026-12-02T16:00:00"
+    },
+    {
+      "id": 16380,
+      "stellarId": 15,
+      "member": "코가네 랑",
+      "emoji": "🐯",
+      "title": "저챗 + 불과 얼음의 춤 + 젓가락질 개론 + 스텔 마크 서버 방송",
+      "remark": "",
+      "start": "2026-12-02T16:00:00"
+    },
+    {
+      "id": 16347,
+      "stellarId": 4,
+      "member": "네네코 마시로",
+      "emoji": "🧇",
+      "title": "저챗 + 공응연식 공포 진단 + 스텔 마크 서버 + DUB NIGHT LIVE 합방*",
+      "remark": "*w. 히나, 리제, 타비",
+      "start": "2026-12-02T16:40:00"
+    },
+    {
+      "id": 16381,
+      "stellarId": 17,
+      "member": "토키노 메리",
+      "emoji": "🪡",
+      "title": "저챗 + ForgeTax + 스텔 마크 서버 방송",
+      "remark": "",
+      "start": "2026-12-02T16:55:00"
+    },
+    {
+      "id": 16326,
+      "stellarId": 8,
+      "member": "텐코 시부키",
+      "emoji": "⛩️",
+      "title": "저챗 + 더 롱 다크 방송",
+      "remark": "",
+      "start": "2026-12-02T17:00:00"
+    },
+    {
+      "id": 16332,
+      "stellarId": 10,
+      "member": "하나코 나나",
+      "emoji": "🔫",
+      "title": "저챗 + 붕괴: 넥서스 아니마 + 이터널 리턴 방송",
+      "remark": "",
+      "start": "2026-12-02T17:35:00"
+    },
+    {
+      "id": 16346,
+      "stellarId": 3,
+      "member": "시라유키 히나",
+      "emoji": "🎀",
+      "title": "저챗 + DUB NIGHT LIVE 합방*",
+      "remark": "*w. 시로, 리제, 타비",
+      "start": "2026-12-02T18:30:00"
+    },
+    {
+      "id": 16383,
+      "stellarId": 13,
+      "member": "사키하네 후야",
+      "emoji": "💜",
+      "title": "저챗 + 테라리아 방송",
+      "remark": "",
+      "start": "2026-12-02T18:55:00"
+    },
+    {
+      "id": 16348,
+      "stellarId": 5,
+      "member": "아카네 리제",
+      "emoji": "🍷",
+      "title": "저챗 + DUB NIGHT LIVE 합방*",
+      "remark": "*w. 히나, 시로, 타비",
+      "start": "2026-12-02T19:30:00"
+    },
+    {
+      "id": 16352,
+      "stellarId": 11,
+      "member": "유즈하 리코",
+      "emoji": "⚔️",
+      "title": "저챗 + 카페 탐방 + 스텔 마크 서버 방송",
+      "remark": "",
+      "start": "2026-12-02T19:30:00"
+    },
+    {
+      "id": 16314,
+      "stellarId": 14,
+      "member": "시즈키 토아",
+      "emoji": "🪦",
+      "title": "저챗 + 스컬: 더 히어로 슬레이어 방송",
+      "remark": "",
+      "start": "2026-12-03T15:30:00"
+    },
+    {
+      "id": 16400,
+      "stellarId": 6,
+      "member": "아라하시 타비",
+      "emoji": "🧭",
+      "title": "저챗 + 공응연식 공포 진단 방송",
+      "remark": "",
+      "start": "2026-12-03T15:55:00"
+    },
+    {
+      "id": 16331,
+      "stellarId": 10,
+      "member": "하나코 나나",
+      "emoji": "🔫",
+      "title": "저챗 + 마법소녀의 마녀재판 방송",
+      "remark": "",
+      "start": "2026-12-03T16:00:00"
+    },
+    {
+      "id": 16364,
+      "stellarId": 4,
+      "member": "네네코 마시로",
+      "emoji": "🧇",
+      "title": "저챗 + ForgeTax 방송",
+      "remark": "",
+      "start": "2026-12-03T16:15:00"
+    },
+    {
+      "id": 16395,
+      "stellarId": 11,
+      "member": "유즈하 리코",
+      "emoji": "⚔️",
+      "title": "저챗 + 그림 방송",
+      "remark": "",
+      "start": "2026-12-03T17:25:00"
+    },
+    {
+      "id": 16393,
+      "stellarId": 2,
+      "member": "아야츠노 유니",
+      "emoji": "☪️",
+      "title": "저챗 + 유튜버 가챠 방송",
+      "remark": "",
+      "start": "2026-12-03T18:00:00"
+    },
+    {
+      "id": 16358,
+      "stellarId": 3,
+      "member": "시라유키 히나",
+      "emoji": "🎀",
+      "title": "저챗 방송",
+      "remark": "",
+      "start": "2026-12-03T18:30:00"
+    },
+    {
+      "id": 16394,
+      "stellarId": 13,
+      "member": "사키하네 후야",
+      "emoji": "💜",
+      "title": "저챗 + 테라리아 방송 예정",
+      "remark": "",
+      "start": "2026-12-03T19:00:00"
+    },
+    {
+      "id": 16391,
+      "stellarId": 16,
+      "member": "하나요 히요리",
+      "emoji": "🌸",
+      "title": "방송 예정",
+      "remark": "",
+      "start": "2026-12-03T21:30:00"
+    },
+    {
+      "id": 16337,
+      "stellarId": 9,
+      "member": "아오쿠모 린",
+      "emoji": "🛼",
+      "title": "광고 방송 예정",
+      "remark": "",
+      "start": "2026-12-04T20:00:00"
+    },
+    {
+      "id": 16246,
+      "stellarId": 14,
+      "member": "시즈키 토아",
+      "emoji": "🪦",
+      "title": "ASMR 현실합방 (w. 요리)* 예정",
+      "remark": "*요리 방송에서 진행",
+      "start": "2026-12-06T20:00:00"
+    },
+    {
+      "id": 16177,
+      "stellarId": 16,
+      "member": "하나요 히요리",
+      "emoji": "🌸",
+      "title": "ASMR 현실합방 (w. 토아) 예정",
+      "remark": "",
+      "start": "2026-12-06T20:00:00"
+    },
+    {
+      "id": 16300,
+      "stellarId": 7,
+      "member": "강지",
+      "emoji": "🥔",
+      "title": "'OUR LITTLE CHRISTMAS' 콘서트 예정",
+      "remark": "",
+      "start": "2026-12-20T19:00:00"
+    }
+  ]
+}
