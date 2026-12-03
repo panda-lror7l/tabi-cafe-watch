@@ -4,6 +4,20 @@
   "heartbeat": "2026-11-29",
   "schedule": {
     "notified": {},
-    "heartbeat": "2026-12-03"
+    "heartbeat": "2026-12-03",
+    "guard": {
+      "fails": 0,
+      "first_fail_at": "",
+      "last_error": "",
+      "alerted_at": ""
+    }
+  },
+  "last_title": "",
+  "last_title_notified_at": "",
+  "guard": {
+    "fails": 0,
+    "first_fail_at": "",
+    "last_error": "",
+    "alerted_at": ""
   }
 }
