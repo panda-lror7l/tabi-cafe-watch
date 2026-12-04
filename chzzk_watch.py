@@ -449,7 +449,7 @@ def run_watch(now=None):
             st["was_live"] = True
             st["last_open_date"] = open_date
             st["last_title"] = (live["liveTitle"] or "").strip()
-            st["last_title_notified_at"] = now.isoformat()
+            st["last_title_notified_at"] = ""  # 방제 변경 쿨다운은 변경 알림부터 셀니다
             changed = True
         else:
             ok, reason = title_change_reason(st, title, now)

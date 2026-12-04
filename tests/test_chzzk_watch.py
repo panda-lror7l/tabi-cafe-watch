@@ -198,8 +198,15 @@ class RunWatchTest(unittest.TestCase):
         self.assertIn("@everyone", self.sent[0]["content"])
         self.assertTrue(self.state["was_live"])
         self.assertEqual(self.state["last_title"], "첫 방송")
-        self.assertEqual(self.state["last_title_notified_at"], at(2026, 12, 3, 11, 0).isoformat())
+        self.assertEqual(self.state["last_title_notified_at"], "")
         self.assertEqual(len(self.saved), 1)
+
+    def test_first_title_change_right_after_start_is_sent(self):
+        self.run_once("첫 방송", now=at(2026, 12, 3, 11, 0))
+        self.run_once("공포게임", now=at(2026, 12, 3, 11, 1))
+        self.assertEqual(len(self.sent), 2)
+        self.assertEqual(self.sent[1]["embeds"][0]["title"], "📝 공포게임")
+        self.assertEqual(self.state["last_title"], "공포게임")
 
     def test_title_change_after_cooldown_notifies_once(self):
         self.run_once("첫 방송", now=at(2026, 12, 3, 11, 0))
@@ -219,22 +226,25 @@ class RunWatchTest(unittest.TestCase):
     def test_title_change_inside_cooldown_is_held(self):
         self.run_once("첫 방송", now=at(2026, 12, 3, 11, 0))
         self.run_once("공포게임", now=at(2026, 12, 3, 11, 5))
-        self.assertEqual(len(self.sent), 1)
-        self.assertEqual(self.state["last_title"], "첫 방송")
+        self.assertEqual(len(self.sent), 2)
+        self.run_once("공포게임 2", now=at(2026, 12, 3, 11, 11))
+        self.assertEqual(len(self.sent), 2)
+        self.assertEqual(self.state["last_title"], "공포게임")
 
         # 쿨다운이 지나면 그때의 최신 제목으로 한 번만 알립니다.
-        self.run_once("공포게임", now=at(2026, 12, 3, 11, 10))
-        self.assertEqual(len(self.sent), 2)
-        self.assertEqual(self.sent[1]["embeds"][0]["title"], "📝 공포게임")
+        self.run_once("공포게임 2", now=at(2026, 12, 3, 11, 15))
+        self.assertEqual(len(self.sent), 3)
+        self.assertEqual(self.sent[2]["embeds"][0]["title"], "📝 공포게임 2")
 
     def test_rapid_changes_are_bundled(self):
         self.run_once("첫 방송", now=at(2026, 12, 3, 11, 0))
         for minute in range(1, 10):
             self.run_once(f"제목 {minute}", now=at(2026, 12, 3, 11, minute))
-        self.assertEqual(len(self.sent), 1)
-        self.run_once("제목 10", now=at(2026, 12, 3, 11, 10))
         self.assertEqual(len(self.sent), 2)
-        self.assertEqual(self.sent[1]["embeds"][0]["title"], "📝 제목 10")
+        self.assertEqual(self.sent[1]["embeds"][0]["title"], "📝 제목 1")
+        self.run_once("제목 10", now=at(2026, 12, 3, 11, 16))
+        self.assertEqual(len(self.sent), 3)
+        self.assertEqual(self.sent[2]["embeds"][0]["title"], "📝 제목 10")
 
     def test_disabled_sends_nothing_extra(self):
         self.state = {"was_live": True, "last_open_date": OPEN_DATE,
