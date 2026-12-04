@@ -719,8 +719,8 @@ def run_test_close(problem):
 
 
 def main():
+    dry_run = "--dry-run" in sys.argv
     try:
-        dry_run = "--dry-run" in sys.argv
         if "--test-title" in sys.argv:
             return run_test_title(bot_ready())
         if "--test-close" in sys.argv:
@@ -730,6 +730,8 @@ def main():
         return run_watch(dry_run=dry_run)
     except Exception as e:
         print("실패:", type(e).__name__, e)
+        if dry_run:
+            return 1  # 미리보기 실행은 상태 파일을 건드리지 않습니다
         try:
             bot_guard.failure(load_state(), e, "치지직 알림 봇", send=send_discord, save=save_state)
         except Exception as e2:

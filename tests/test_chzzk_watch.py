@@ -585,5 +585,25 @@ class CloseNoticeRunTest(unittest.TestCase):
         self.assertFalse(self.state["was_live"])
 
 
+class MainModeTest(unittest.TestCase):
+    def test_dry_run_failure_does_not_save_state(self):
+        saved = []
+        with mock.patch.object(chzzk_watch, "run_watch", side_effect=RuntimeError("boom")), \
+                mock.patch.object(chzzk_watch, "save_state", side_effect=saved.append), \
+                mock.patch.object(chzzk_watch.sys, "argv", ["chzzk_watch.py", "--dry-run"]):
+            self.assertEqual(chzzk_watch.main(), 1)
+        self.assertEqual(saved, [])
+
+    def test_watch_failure_records_guard(self):
+        recorded = []
+        with mock.patch.object(chzzk_watch, "run_watch", side_effect=RuntimeError("boom")), \
+                mock.patch.object(chzzk_watch, "load_state", return_value={}), \
+                mock.patch.object(chzzk_watch, "save_state", side_effect=recorded.append), \
+                mock.patch.object(chzzk_watch.sys, "argv", ["chzzk_watch.py"]):
+            self.assertEqual(chzzk_watch.main(), 1)
+        self.assertEqual(len(recorded), 1)
+        self.assertEqual(recorded[0]["guard"]["fails"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()
