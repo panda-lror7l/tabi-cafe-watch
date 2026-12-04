@@ -407,12 +407,13 @@ def build_close_payload(live, channel, duration, test=False):
     """
     channel_name = (channel or {}).get("channelName") or "치지직"
     channel_image = (channel or {}).get("channelImageUrl") or None
-    title = clip(live.get("liveTitle") or "생방송", 250)
+    prefix = "🌙 방송 종료 · "
+    title = clip(live.get("liveTitle") or "생방송", 256 - len(prefix) - 2)
     category = live.get("liveCategoryValue") or live.get("liveCategory") or "미설정"
 
     embed = {
         "color": 0x8E9AA6,
-        "title": f"🌙 방송 종료 · {title}",
+        "title": f"{prefix}{title}",
         "url": CHANNEL_URL,
         "fields": [
             {"name": "방송 시간", "value": duration, "inline": True},

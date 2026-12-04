@@ -425,9 +425,9 @@ class ClosePayloadTest(unittest.TestCase):
         self.assertEqual(fields["방송 시작"], "-")
         self.assertEqual(fields["카테고리"], "미설정")
 
-    def test_long_title_is_clipped(self):
+    def test_long_title_fits_discord_limit(self):
         embed = chzzk_watch.build_close_payload({"liveTitle": "가" * 400}, {}, "약 1시간 방송")["embeds"][0]
-        self.assertLessEqual(len(embed["title"]), 250 + len("🌙 방송 종료 · "))
+        self.assertLessEqual(len(embed["title"]), 256)
         self.assertTrue(embed["title"].endswith("…"))
 
     def test_channel_icon_and_thumbnail(self):
