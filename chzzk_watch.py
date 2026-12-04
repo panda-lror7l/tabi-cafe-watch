@@ -11,11 +11,16 @@
   chzzk_config.json 의 notify_title_change=true 일 때만 동작하고(기본 꺼짐),
   같은 제목은 무시하며 title_change_cooldown_minutes(기본 10분) 안의 변경은 묶어서 보냅니다.
   마지막으로 알린 제목은 chzzk_state.json 의 last_title 에 남깁니다.
+- 방송이 끝났을 때(OPEN -> CLOSE) 방송 시간과 마지막 방송 제목을 한 장으로 요약해
+  알릴 수 있습니다. chzzk_config.json 의 notify_on_close=true 일 때만 동작하고(기본 꺼짐),
+  @everyone 을 부르지 않습니다. 방송 시간은 chzzk_state.json 의 last_open_date 부터
+  종료를 확인한 시각까지로 계산합니다.
 - 확정 방송 시작 10분 전 알림(schedule_watch.py)도 이 실행에서 함께 확인합니다.
 - 연속 3번 실패하면 chzzk_state.json 의 guard 에 기록하고 디스코드로 점검 알림을 보냅니다.
 - python3 chzzk_watch.py --test : 지금(또는 가장 최근) 방송 정보로 [테스트] 알림을 보냅니다.
-- python3 chzzk_watch.py --test-title : 방제 변경 알림 모양을 [테스트]로 보냅니다.
-  (--test, --test-title 은 chzzk_state.json 을 건드리지 않습니다)
+- python3 chzzk_watch.py --test-close : 방송 종료 요약 알림 모양을 [테스트]로 보냅니다.
+- python3 chzzk_watch.py --dry-run : 보낼 알림을 보내지 않고 내용만 출력합니다.
+  (--test, --test-title, --test-close 는 chzzk_state.json 을 건드리지 않습니다)
 """
 import json
 import os
@@ -41,6 +46,7 @@ STATE_PATH = os.path.join(HERE, "chzzk_state.json")
 CONFIG_PATH = os.path.join(HERE, "chzzk_config.json")
 UA = "Mozilla/5.0"
 LIVE_URL = f"https://chzzk.naver.com/live/{CID}"
+CHANNEL_URL = f"https://chzzk.naver.com/{CID}"
 HEARTBEAT_DAYS = 7  # 저장소 활동이 끊겨 스케줄이 꺼지지 않게 주 1회 기록
 
 
@@ -82,6 +88,7 @@ def number_setting(env_name, key, default):
 
 TITLE_NOTIFY_ENABLED = flag_setting("CHZZK_NOTIFY_TITLE_CHANGE", "notify_title_change", False)
 TITLE_COOLDOWN_MIN = number_setting("CHZZK_TITLE_COOLDOWN_MIN", "title_change_cooldown_minutes", 10)
+CLOSE_NOTIFY_ENABLED = flag_setting("CHZZK_NOTIFY_ON_CLOSE", "notify_on_close", False)
 
 
 # ---------- 상태 ----------
@@ -135,6 +142,27 @@ def title_change_reason(st, title, now, enabled=None, cooldown_min=None):
     if notified_at and (now - notified_at) < timedelta(minutes=cooldown_min):
         return False, f"쿨다운 {cooldown_min}분 안"
     return True, f"제목 변경 {previous!r} -> {title!r}"
+
+
+def format_duration(seconds):
+    """초를 '약 3시간 12분' 처럼 읽기 좋게 바꿉니다. 1분 단위로 반올림합니다."""
+    total = int(round(max(0, seconds) / 60.0))
+    if total < 1:
+        return "1분 미만"
+    hours, minutes = divmod(total, 60)
+    if not hours:
+        return f"약 {minutes}분"
+    if not minutes:
+        return f"약 {hours}시간"
+    return f"약 {hours}시간 {minutes}분"
+
+
+def duration_text(open_raw, now):
+    """방송 시작 시각부터 지금(종료를 확인한 시각)까지를 '약 3시간 12분 방송' 으로 만듭니다."""
+    start = discord_time.parse_text(open_raw)
+    if not start:
+        return "확인할 수 없음"
+    return f"{format_duration((now - start).total_seconds())} 방송"
 
 
 # ---------- HTTP ----------
@@ -274,11 +302,11 @@ def open_date_field(live):
     return discord_time.field_value(dt), dt
 
 
-def add_start_field(embed, live):
+def add_start_field(embed, live, with_timestamp=True):
     """'방송 시작' 칸에 절대 시각과 상대 시각을 넣고, 카드 하단 시각도 맞춥니다."""
     value, dt = open_date_field(live)
     embed["fields"].append({"name": "방송 시작", "value": value, "inline": True})
-    if dt:
+    if dt and with_timestamp:
         embed["timestamp"] = dt.astimezone(timezone.utc).isoformat()
     return embed
 
@@ -372,6 +400,48 @@ def build_title_payload(live, channel, thumb, previous="", test=False):
     }
 
 
+def build_close_payload(live, channel, duration, test=False):
+    """방송이 끝난 뒤 보낼 요약 알림. 방송 시간과 마지막 제목만 담백하게 남깁니다.
+
+    시작 알림과 달리 @everyone 을 부르지 않아 조용히 지나갑니다.
+    """
+    channel_name = (channel or {}).get("channelName") or "치지직"
+    channel_image = (channel or {}).get("channelImageUrl") or None
+    title = clip(live.get("liveTitle") or "생방송", 250)
+    category = live.get("liveCategoryValue") or live.get("liveCategory") or "미설정"
+
+    embed = {
+        "color": 0x8E9AA6,
+        "title": f"🌙 방송 종료 · {title}",
+        "url": CHANNEL_URL,
+        "fields": [
+            {"name": "방송 시간", "value": duration, "inline": True},
+        ],
+        "footer": {"text": "CHZZK 방송 종료 알림"},
+    }
+    add_start_field(embed, live, with_timestamp=False)
+    embed["fields"].append({"name": "카테고리", "value": category, "inline": True})
+    if test:
+        embed["title"] = f"[테스트] {embed['title']}"
+    if channel_image:
+        embed["author"] = {"name": f"{channel_name} · 방송 종료", "icon_url": channel_image}
+        embed["thumbnail"] = {"url": channel_image}
+    else:
+        embed["author"] = {"name": f"{channel_name} · 방송 종료"}
+
+    return {
+        "embeds": [embed],
+        "components": [
+            {
+                "type": 1,
+                "components": [
+                    {"type": 2, "style": 5, "label": "채널 가기", "url": CHANNEL_URL},
+                ],
+            }
+        ],
+    }
+
+
 def describe(live, channel, thumb):
     return (
         f"상태={live.get('status')} 제목={live.get('liveTitle')!r} "
@@ -420,20 +490,69 @@ def run_test(problem):
     return 0
 
 
-def run_watch(now=None):
+def deliver(payload, dry_run=False):
+    """--dry-run 이면 보내지 않고 내용만 출력합니다."""
+    if dry_run:
+        print("[dry-run] 보낼 알림:", json.dumps(payload, ensure_ascii=False))
+        return 0, ""
+    return send_discord(payload)
+
+
+def send_close_notice(st, status, open_date, now, dry_run=False):
+    """OPEN -> CLOSE 로 바뀐 순간, 방송 시간과 마지막 제목을 요약해 알립니다."""
+    problem = bot_ready()
+    if problem and not dry_run:
+        print(problem)
+        bot_guard.failure(st, problem, "치지직 방송 종료 알림", send=send_discord, save=save_state)
+        return 1
+
+    channel = {}
+    detail = {}
+    try:
+        channel = fetch_channel()
+    except Exception as e:
+        print("채널 정보 조회 실패:", e)
+    try:
+        detail = fetch_live_detail()
+    except Exception as e:
+        print("live-detail 조회 실패:", e)
+
+    title = ((status.get("liveTitle") or "").strip()
+             or (detail.get("liveTitle") or "").strip()
+             or (st.get("last_title") or "").strip())
+    start_raw = (st.get("last_open_date") or open_date or "").strip()
+    live = {
+        "liveTitle": title,
+        "openDate": start_raw,
+        "liveCategory": status.get("liveCategory") or detail.get("liveCategory"),
+        "liveCategoryValue": status.get("liveCategoryValue") or detail.get("liveCategoryValue"),
+        "status": "CLOSE",
+    }
+    duration = duration_text(start_raw, now)
+    payload = build_close_payload(live, channel, duration)
+    code, _ = deliver(payload, dry_run)
+    print(f"방송 종료 알림 {'(dry-run) ' if dry_run else ''}전송 (HTTP {code}): {duration} · {title!r}")
+    st["last_title"] = title
+    st["last_title_notified_at"] = ""
+    return 0
+
+
+def run_watch(now=None, dry_run=False):
     now = now or datetime.now(timezone.utc)
     st = load_state()
+    before = json.loads(json.dumps(st)) if dry_run else None
     changed = False
     try:
         if not isinstance(st.get("schedule"), dict):
             st["schedule"] = {}
-        result = schedule_watch.run(st["schedule"])
-        if result["changed"]:
+        result = schedule_watch.run(st["schedule"], do_send=not dry_run)
+        if result["changed"] and not dry_run:
             save_state(st)
             changed = True
     except Exception as e:
         print("확정 방송 알림 실패:", type(e).__name__, e)
-        save_state(st)  # schedule_watch 가 남긴 연속 실패 기록
+        if not dry_run:
+            save_state(st)  # schedule_watch 가 남긴 연속 실패 기록
 
     status = fetch_live_status()
     is_live = status.get("status") == "OPEN"
@@ -445,7 +564,7 @@ def run_watch(now=None):
         should_notify = (not st["was_live"]) or (open_date != st["last_open_date"])
         if should_notify:
             problem = bot_ready()
-            if problem:
+            if problem and not dry_run:
                 print(problem)
                 bot_guard.failure(st, problem, "치지직 알림 봇", send=send_discord, save=save_state)
                 return 1
@@ -467,8 +586,8 @@ def run_watch(now=None):
                 "status": "OPEN",
             }
             thumb = live_thumb_url(detail)
-            code, _ = send_discord(build_payload(live, channel, thumb))
-            print(f"생방송 알림 전송 (HTTP {code}):", describe(live, channel, thumb))
+            code, _ = deliver(build_payload(live, channel, thumb), dry_run)
+            print(f"생방송 알림 {'(dry-run) ' if dry_run else ''}전송 (HTTP {code}):", describe(live, channel, thumb))
             st["was_live"] = True
             st["last_open_date"] = open_date
             st["last_title"] = (live["liveTitle"] or "").strip()
@@ -496,8 +615,8 @@ def run_watch(now=None):
                 }
                 thumb = live_thumb_url(detail)
                 previous = (st.get("last_title") or "").strip()
-                code, _ = send_discord(build_title_payload(live, channel, thumb, previous))
-                print(f"방제 변경 알림 전송 (HTTP {code}): {reason}")
+                code, _ = deliver(build_title_payload(live, channel, thumb, previous), dry_run)
+                print(f"방제 변경 알림 {'(dry-run) ' if dry_run else ''}전송 (HTTP {code}): {reason}")
                 st["last_title"] = title
                 st["last_title_notified_at"] = now.isoformat()
                 changed = True
@@ -509,6 +628,10 @@ def run_watch(now=None):
                 print(f"이미 알린 방송이라 알림을 보내지 않습니다 ({reason})")
     else:
         if st["was_live"]:
+            if CLOSE_NOTIFY_ENABLED:
+                code = send_close_notice(st, status, open_date, now, dry_run)
+                if code != 0:
+                    return code  # 보내지 못했으면 was_live 를 그대로 두고 다음 실행에서 다시 시도합니다
             st["was_live"] = False
             changed = True
             print("방송이 끝나 was_live 를 false 로 되돌립니다")
@@ -527,7 +650,11 @@ def run_watch(now=None):
     if bot_guard.success(st):
         changed = True
 
-    if changed:
+    if dry_run:
+        st.clear()
+        st.update(before or {})
+        print("[dry-run] 상태를 저장하지 않습니다")
+    elif changed:
         save_state(st)
         print("chzzk_state.json 저장:", st)
     return 0
@@ -561,13 +688,46 @@ def run_test_title(problem):
     return 0
 
 
+def run_test_close(problem):
+    if problem:
+        print(problem)
+        return 1
+
+    status = fetch_live_status()
+    channel = fetch_channel()
+    detail = {}
+    try:
+        detail = fetch_live_detail()
+    except Exception as e:
+        print("live-detail 조회 실패:", e)
+
+    start_raw = status.get("openDate") or detail.get("openDate") or ""
+    live = {
+        "liveTitle": status.get("liveTitle") or detail.get("liveTitle") or "테스트 방송 제목",
+        "openDate": start_raw,
+        "liveCategory": status.get("liveCategory") or detail.get("liveCategory"),
+        "liveCategoryValue": status.get("liveCategoryValue") or detail.get("liveCategoryValue"),
+        "status": status.get("status"),
+    }
+    duration = duration_text(start_raw, datetime.now(timezone.utc))
+    if duration == "확인할 수 없음":
+        duration = "약 3시간 12분 방송"
+    payload = build_close_payload(live, channel, duration, test=True)
+    status_code, _ = send_discord(payload)
+    print(f"방송 종료 테스트 알림 전송 완료 (HTTP {status_code}) · {duration}")
+    return 0
+
+
 def main():
     try:
+        dry_run = "--dry-run" in sys.argv
         if "--test-title" in sys.argv:
             return run_test_title(bot_ready())
+        if "--test-close" in sys.argv:
+            return run_test_close(bot_ready())
         if "--test" in sys.argv:
             return run_test(bot_ready())
-        return run_watch()
+        return run_watch(dry_run=dry_run)
     except Exception as e:
         print("실패:", type(e).__name__, e)
         try:

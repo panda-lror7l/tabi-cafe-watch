@@ -1,4 +1,5 @@
 {
   "notify_title_change": true,
-  "title_change_cooldown_minutes": 10
+  "title_change_cooldown_minutes": 10,
+  "notify_on_close": false
 }
