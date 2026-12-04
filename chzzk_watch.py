@@ -424,6 +424,7 @@ def build_close_payload(live, channel, duration, test=False):
     embed["fields"].append({"name": "카테고리", "value": category, "inline": True})
     if test:
         embed["title"] = f"[테스트] {embed['title']}"
+    embed["title"] = clip(embed["title"], 256)
     if channel_image:
         embed["author"] = {"name": f"{channel_name} · 방송 종료", "icon_url": channel_image}
         embed["thumbnail"] = {"url": channel_image}

@@ -429,6 +429,8 @@ class ClosePayloadTest(unittest.TestCase):
         embed = chzzk_watch.build_close_payload({"liveTitle": "가" * 400}, {}, "약 1시간 방송")["embeds"][0]
         self.assertLessEqual(len(embed["title"]), 256)
         self.assertTrue(embed["title"].endswith("…"))
+        test_embed = chzzk_watch.build_close_payload({"liveTitle": "가" * 400}, {}, "약 1시간 방송", test=True)["embeds"][0]
+        self.assertLessEqual(len(test_embed["title"]), 256)
 
     def test_channel_icon_and_thumbnail(self):
         embed = chzzk_watch.build_close_payload(self.live, self.channel, "약 1시간 방송")["embeds"][0]
