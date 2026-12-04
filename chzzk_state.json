@@ -1,6 +1,6 @@
 {
-  "was_live": false,
-  "last_open_date": "2026-12-04 15:26:26",
+  "was_live": true,
+  "last_open_date": "2026-12-04 21:26:44",
   "heartbeat": "2026-11-29",
   "schedule": {
     "notified": {},
@@ -13,7 +13,7 @@
     }
   },
   "last_title": "Be 정상회담 (W.채현찌,달콤레나,너불,김진우,김뿡)",
-  "last_title_notified_at": "2026-12-04T08:02:08.308439+00:00",
+  "last_title_notified_at": "",
   "guard": {
     "fails": 0,
     "first_fail_at": "",
