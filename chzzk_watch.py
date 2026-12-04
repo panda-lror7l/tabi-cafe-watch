@@ -305,11 +305,16 @@ def build_payload(live, channel, thumb, test=False):
     }
 
 
+def clip(text, limit):
+    text = text or ""
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
 def build_title_payload(live, channel, thumb, previous="", test=False):
     """방송 중 방제가 바뀌었을 때 보낼 알림. 시작 알림과 구분되게 색과 문구를 달리합니다."""
     channel_name = (channel or {}).get("channelName") or "치지직"
     channel_image = (channel or {}).get("channelImageUrl") or None
-    title = live.get("liveTitle") or "생방송"
+    title = clip(live.get("liveTitle") or "생방송", 250)
     open_date = live.get("openDate") or "-"
     category = live.get("liveCategoryValue") or live.get("liveCategory") or "미설정"
 
@@ -323,7 +328,7 @@ def build_title_payload(live, channel, thumb, previous="", test=False):
         ],
         "footer": {"text": "CHZZK 방제 변경 알림"},
     }
-    previous = (previous or "").strip()
+    previous = clip((previous or "").strip(), 300)
     if previous and previous != title:
         embed["description"] = f"이전 제목: {previous}"
     if test:
