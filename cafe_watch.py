@@ -10,7 +10,7 @@
   SHOW_PREVIEW       : 공개 글 본문 미리보기 (기본 true)
   PREVIEW_LENGTH     : 미리보기 글자 수 (기본 120)
 - 최신 1~3페이지(최대 150건)를 확인합니다 (perPage 최대 50, CAFE_PAGES 로 조절)
-- 알림 카드에는 게시판, 작성 시간, 본문 미리보기, 썸네일이 들어갑니다.
+- 알림 카드에는 게시판, 작성 시간(한국 시간 + 상대 시각), 본문 미리보기, 썸네일이 들어갑니다.
   (본문을 공개로 읽을 수 없는 글은 제목만 보냅니다)
 - 이미 본 글 목록은 state.json 에 저장합니다
 - 3번 연속 실패하면 state.json 의 guard 에 기록하고 디스코드로 점검 알림을 보냅니다
@@ -30,6 +30,7 @@ import urllib.request
 from datetime import date, datetime, timedelta, timezone
 
 import bot_guard
+import discord_time
 
 
 def to_int(x):
@@ -188,6 +189,12 @@ def written_label(a):
     return dt.strftime("%Y-%m-%d %H:%M") if dt else ""
 
 
+def written_field(a):
+    """카드에 넣을 작성 시각: '2026-12-03 19:04 · 3일 전'"""
+    dt = written_time(a)
+    return f"{written_label(a)} · {discord_time.tag(dt)}" if dt else ""
+
+
 def html_to_text(body):
     body = re.sub(r"<(script|style)\b[^>]*>.*?</\1>", " ", body, flags=re.S | re.I)
     body = re.sub(r"<br\s*/?>", "\n", body, flags=re.I)
@@ -301,7 +308,7 @@ def build_embed(a):
     fields = []
     if a.get("menu"):
         fields.append({"name": "게시판", "value": clip(a["menu"], 100), "inline": True})
-    label = written_label(a)
+    label = written_field(a)
     if label:
         fields.append({"name": "작성", "value": label, "inline": True})
     if fields:

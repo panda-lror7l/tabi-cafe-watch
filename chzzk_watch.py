@@ -6,6 +6,7 @@
   DISCORD_CHANNEL_ID : 알림을 보낼 채널 ID (Secrets)
   CHZZK_CHANNEL_ID   : 지켜볼 치지직 채널 ID
 - 방송이 켜진 순간(OPEN)에만 한 번 알립니다. 같은 방송이 계속 켜져 있으면 다시 보내지 않습니다.
+- 방송 시작 시각은 한국 시간과 함께 디스코드 상대 시각(5분 전)으로 보입니다.
 - 방송 중에 방제(liveTitle)가 바뀌면 바뀐 제목으로 한 번 더 알립니다.
   chzzk_config.json 의 notify_title_change=true 일 때만 동작하고(기본 꺼짐),
   같은 제목은 무시하며 title_change_cooldown_minutes(기본 10분) 안의 변경은 묶어서 보냅니다.
@@ -25,6 +26,7 @@ import urllib.request
 from datetime import date, datetime, timedelta, timezone
 
 import bot_guard
+import discord_time
 import schedule_watch
 
 CID = os.getenv("CHZZK_CHANNEL_ID", "a6c4ddb09cdb160478996007bff35296").strip()
@@ -263,11 +265,28 @@ def send_discord(payload):
     raise RuntimeError(f"전송 실패: {last}")
 
 
+def open_date_field(live):
+    """카드에 넣을 방송 시작 시각과 그 기준 datetime. 읽을 수 없으면 원래 문자열만."""
+    raw = (live.get("openDate") or "").strip()
+    dt = discord_time.parse_text(raw)
+    if not dt:
+        return raw or "-", None
+    return discord_time.field_value(dt), dt
+
+
+def add_start_field(embed, live):
+    """'방송 시작' 칸에 절대 시각과 상대 시각을 넣고, 카드 하단 시각도 맞춥니다."""
+    value, dt = open_date_field(live)
+    embed["fields"].append({"name": "방송 시작", "value": value, "inline": True})
+    if dt:
+        embed["timestamp"] = dt.astimezone(timezone.utc).isoformat()
+    return embed
+
+
 def build_payload(live, channel, thumb, test=False):
     channel_name = (channel or {}).get("channelName") or "치지직"
     channel_image = (channel or {}).get("channelImageUrl") or None
     title = live.get("liveTitle") or "생방송"
-    open_date = live.get("openDate") or "-"
     category = live.get("liveCategoryValue") or live.get("liveCategory") or "미설정"
 
     embed = {
@@ -276,10 +295,10 @@ def build_payload(live, channel, thumb, test=False):
         "url": LIVE_URL,
         "fields": [
             {"name": "카테고리", "value": category, "inline": True},
-            {"name": "방송 시작", "value": open_date, "inline": True},
         ],
         "footer": {"text": "CHZZK 생방송 알림"},
     }
+    add_start_field(embed, live)
     if test:
         embed["title"] = f"[테스트] {embed['title']}"
     if channel_image:
@@ -315,7 +334,6 @@ def build_title_payload(live, channel, thumb, previous="", test=False):
     channel_name = (channel or {}).get("channelName") or "치지직"
     channel_image = (channel or {}).get("channelImageUrl") or None
     title = clip(live.get("liveTitle") or "생방송", 250)
-    open_date = live.get("openDate") or "-"
     category = live.get("liveCategoryValue") or live.get("liveCategory") or "미설정"
 
     embed = {
@@ -324,10 +342,10 @@ def build_title_payload(live, channel, thumb, previous="", test=False):
         "url": LIVE_URL,
         "fields": [
             {"name": "카테고리", "value": category, "inline": True},
-            {"name": "방송 시작", "value": open_date, "inline": True},
         ],
         "footer": {"text": "CHZZK 방제 변경 알림"},
     }
+    add_start_field(embed, live)
     previous = clip((previous or "").strip(), 300)
     if previous and previous != title:
         embed["description"] = f"이전 제목: {previous}"

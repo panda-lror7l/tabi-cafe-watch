@@ -117,7 +117,30 @@ class TitlePayloadTest(unittest.TestCase):
         self.assertEqual(embed["author"]["name"], "아라하시 타비 · 방제 변경")
         fields = {f["name"]: f["value"] for f in embed["fields"]}
         self.assertEqual(fields["카테고리"], "공포게임")
-        self.assertEqual(fields["방송 시작"], OPEN_DATE)
+        self.assertEqual(fields["방송 시작"], "2026-12-03 20:00 · <t:1796295600:R>")
+        self.assertEqual(embed["timestamp"], "2026-12-03T11:00:00+00:00")
+
+    def test_start_field_without_open_time(self):
+        live = dict(self.live, openDate="")
+        embed = chzzk_watch.build_payload(live, self.channel, None)["embeds"][0]
+        fields = {f["name"]: f["value"] for f in embed["fields"]}
+        self.assertEqual(fields["방송 시작"], "-")
+        self.assertNotIn("timestamp", embed)
+        self.assertNotIn("timestamp", chzzk_watch.build_title_payload(live, self.channel, None)["embeds"][0])
+
+    def test_start_field_keeps_unknown_format(self):
+        live = dict(self.live, openDate="어제 밤")
+        embed = chzzk_watch.build_payload(live, self.channel, None)["embeds"][0]
+        fields = {f["name"]: f["value"] for f in embed["fields"]}
+        self.assertEqual(fields["방송 시작"], "어제 밤")
+        self.assertNotIn("timestamp", embed)
+
+    def test_start_field_accepts_iso_with_offset(self):
+        live = dict(self.live, openDate="2026-12-03T20:00:00+09:00")
+        embed = chzzk_watch.build_payload(live, self.channel, None)["embeds"][0]
+        fields = {f["name"]: f["value"] for f in embed["fields"]}
+        self.assertEqual(fields["방송 시작"], "2026-12-03 20:00 · <t:1796295600:R>")
+        self.assertEqual(embed["timestamp"], "2026-12-03T11:00:00+00:00")
 
     def test_no_mention(self):
         payload = chzzk_watch.build_title_payload(self.live, self.channel, None, "저챗")

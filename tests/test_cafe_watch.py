@@ -81,7 +81,7 @@ class EmbedTest(unittest.TestCase):
         self.assertEqual(embed["author"]["name"], "아라하시 타비님의 새 글")
         fields = {f["name"]: f["value"] for f in embed["fields"]}
         self.assertEqual(fields["게시판"], "⭐│타비")
-        self.assertRegex(fields["작성"], r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$")
+        self.assertEqual(fields["작성"], "2026-12-03 19:04 · <t:1796292276:R>")
         self.assertTrue(embed["timestamp"].endswith("+09:00"))
         self.assertEqual(embed["image"]["url"], "https://example.com/thumb.jpg")
 
@@ -89,6 +89,21 @@ class EmbedTest(unittest.TestCase):
         with mock.patch.object(cafe_watch, "fetch_preview", return_value=""):
             embed = cafe_watch.build_embed(ARTICLE)
         self.assertNotIn("description", embed)
+
+    def test_card_relative_tag_uses_written_time(self):
+        with mock.patch.object(cafe_watch, "fetch_preview", return_value=""):
+            embed = cafe_watch.build_embed(ARTICLE)
+        field = next(f for f in embed["fields"] if f["name"] == "작성")
+        # 디스코드가 읽는 시각 태그(<t:유닉스초:R>)가 글 작성 시각과 같은지
+        self.assertIn(f"<t:{ARTICLE['written'] // 1000}:R>", field["value"])
+        self.assertRegex(field["value"], r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2} · <t:\d+:R>$")
+
+    def test_card_without_written_time_has_no_time_field(self):
+        article = dict(ARTICLE, written=None)
+        with mock.patch.object(cafe_watch, "fetch_preview", return_value=""):
+            embed = cafe_watch.build_embed(article)
+        self.assertNotIn("작성", [f["name"] for f in embed["fields"]])
+        self.assertNotIn("timestamp", embed)
 
     def test_payload_keeps_button_and_everyone(self):
         payload = cafe_watch.embed(ARTICLE)
