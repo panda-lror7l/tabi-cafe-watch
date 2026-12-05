@@ -1,6 +1,6 @@
 {
-  "was_live": false,
-  "last_open_date": "2026-12-04 21:26:44",
+  "was_live": true,
+  "last_open_date": "2026-12-05 16:30:13",
   "heartbeat": "2026-11-29",
   "schedule": {
     "notified": {},
@@ -12,8 +12,8 @@
       "alerted_at": ""
     }
   },
-  "last_title": "지금은 쭈냥언니랑 레나와 비방티당스도 함께 있습니다",
-  "last_title_notified_at": "2026-12-04T13:09:07.178875+00:00",
+  "last_title": "안냐새여",
+  "last_title_notified_at": "",
   "guard": {
     "fails": 0,
     "first_fail_at": "",
