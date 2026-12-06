@@ -1,6 +1,6 @@
 {
-  "was_live": false,
-  "last_open_date": "2026-12-05 16:30:13",
+  "was_live": true,
+  "last_open_date": "2026-12-06 16:44:27",
   "heartbeat": "2026-12-06",
   "schedule": {
     "notified": {},
@@ -12,8 +12,8 @@
       "alerted_at": ""
     }
   },
-  "last_title": "리떨깜빠니 (w. 붘초딩, 랑초딩, 리아가)",
-  "last_title_notified_at": "2026-12-05T13:17:07.565420+00:00",
+  "last_title": "오느른 !",
+  "last_title_notified_at": "",
   "guard": {
     "fails": 0,
     "first_fail_at": "",
