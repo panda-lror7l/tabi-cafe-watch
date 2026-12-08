@@ -1,6 +1,6 @@
 {
-  "was_live": false,
-  "last_open_date": "2026-12-06 16:44:27",
+  "was_live": true,
+  "last_open_date": "2026-12-08 17:56:08",
   "heartbeat": "2026-12-06",
   "schedule": {
     "notified": {},
@@ -12,8 +12,8 @@
       "alerted_at": ""
     }
   },
-  "last_title": "땁비입미닷",
-  "last_title_notified_at": "2026-12-06T13:47:07.337148+00:00",
+  "last_title": "얘 겨울 귤이 맛있단다",
+  "last_title_notified_at": "",
   "guard": {
     "fails": 0,
     "first_fail_at": "",
