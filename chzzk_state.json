@@ -1,6 +1,6 @@
 {
-  "was_live": false,
-  "last_open_date": "2026-12-09 17:51:52",
+  "was_live": true,
+  "last_open_date": "2026-12-10 16:36:48",
   "heartbeat": "2026-12-06",
   "schedule": {
     "notified": {},
@@ -12,8 +12,8 @@
       "alerted_at": ""
     }
   },
-  "last_title": "츄츄는 중대사항이야",
-  "last_title_notified_at": "2026-12-09T14:02:07.509375+00:00",
+  "last_title": "스텔 좀보 서버가 열린대여",
+  "last_title_notified_at": "",
   "guard": {
     "fails": 0,
     "first_fail_at": "",
