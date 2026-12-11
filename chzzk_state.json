@@ -1,6 +1,6 @@
 {
-  "was_live": false,
-  "last_open_date": "2026-12-10 16:36:48",
+  "was_live": true,
+  "last_open_date": "2026-12-11 17:51:57",
   "heartbeat": "2026-12-06",
   "schedule": {
     "notified": {},
@@ -12,7 +12,7 @@
       "alerted_at": ""
     }
   },
-  "last_title": "스텔 좀보 서버가 열린대여",
+  "last_title": "냐",
   "last_title_notified_at": "",
   "guard": {
     "fails": 0,
