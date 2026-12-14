@@ -1,6 +1,6 @@
 {
-  "was_live": false,
-  "last_open_date": "2026-12-13 20:39:05",
+  "was_live": true,
+  "last_open_date": "2026-12-14 16:43:28",
   "heartbeat": "2026-12-13",
   "schedule": {
     "notified": {},
@@ -12,8 +12,8 @@
       "alerted_at": ""
     }
   },
-  "last_title": "명조 공방 같이 보기 !",
-  "last_title_notified_at": "2026-12-13T12:39:06.995445+00:00",
+  "last_title": "나 두더지한테 잡혀가고있다 뿡댕아",
+  "last_title_notified_at": "",
   "guard": {
     "fails": 0,
     "first_fail_at": "",
