@@ -1,6 +1,6 @@
 {
-  "was_live": false,
-  "last_open_date": "2026-12-14 16:43:28",
+  "was_live": true,
+  "last_open_date": "2026-12-17 16:58:03",
   "heartbeat": "2026-12-13",
   "schedule": {
     "notified": {},
@@ -12,8 +12,8 @@
       "alerted_at": ""
     }
   },
-  "last_title": "실버팰리스 찍먹!",
-  "last_title_notified_at": "2026-12-14T15:39:13.956295+00:00",
+  "last_title": "저 왔어요 !! 저 왔어요 !! 저 왔어요 !! 저 왔어요 !! 저 왔어요 !! 저 왔어요 !! 저 왔어요 !! 저 왔어요 !! 저 왔어요 !! 저 왔어요 !! 저 왔어요 !! 저",
+  "last_title_notified_at": "",
   "guard": {
     "fails": 0,
     "first_fail_at": "",
