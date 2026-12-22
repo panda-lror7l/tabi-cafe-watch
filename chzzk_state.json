@@ -1,6 +1,6 @@
 {
-  "was_live": false,
-  "last_open_date": "2026-12-21 18:01:03",
+  "was_live": true,
+  "last_open_date": "2026-12-22 16:24:42",
   "heartbeat": "2026-12-20",
   "schedule": {
     "notified": {},
@@ -12,8 +12,8 @@
       "alerted_at": ""
     }
   },
-  "last_title": "✨쌀먹한 200으로 호영키우기 !✨",
-  "last_title_notified_at": "2026-12-21T10:47:12.317405+00:00",
+  "last_title": "안녕하세여ㅛ 타비입미댜 저는 기상트ㅜ윗을 쓴 후 엄청나게 잠이 쏟아져 다시 잠들었다가 방송시간 약 15분 전 기상을 하게되었고 빠르게 양치를 한 후 방송을 키려고 우다다 달려왔습",
+  "last_title_notified_at": "",
   "guard": {
     "fails": 0,
     "first_fail_at": "",
