@@ -1,6 +1,6 @@
 {
-  "was_live": false,
-  "last_open_date": "2026-12-22 16:24:42",
+  "was_live": true,
+  "last_open_date": "2026-12-24 18:02:41",
   "heartbeat": "2026-12-20",
   "schedule": {
     "notified": {},
@@ -12,8 +12,8 @@
       "alerted_at": ""
     }
   },
-  "last_title": "명끼끼 5장 1막 시작합니다 ! 가자 신연방으로(*/ω＼*)",
-  "last_title_notified_at": "2026-12-22T08:54:12.353790+00:00",
+  "last_title": "어 난데",
+  "last_title_notified_at": "",
   "guard": {
     "fails": 0,
     "first_fail_at": "",
