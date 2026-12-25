@@ -1,6 +1,6 @@
 {
-  "was_live": false,
-  "last_open_date": "2026-12-24 18:02:41",
+  "was_live": true,
+  "last_open_date": "2026-12-25 14:37:09",
   "heartbeat": "2026-12-20",
   "schedule": {
     "notified": {},
@@ -12,8 +12,8 @@
       "alerted_at": ""
     }
   },
-  "last_title": "산타는 없다",
-  "last_title_notified_at": "2026-12-24T13:17:27.178917+00:00",
+  "last_title": "🎄かかってこい X-mas🎄5시 커버곡 공개 !",
+  "last_title_notified_at": "",
   "guard": {
     "fails": 0,
     "first_fail_at": "",
