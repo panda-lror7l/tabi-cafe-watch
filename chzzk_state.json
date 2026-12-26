@@ -1,6 +1,6 @@
 {
-  "was_live": false,
-  "last_open_date": "2026-12-25 14:37:09",
+  "was_live": true,
+  "last_open_date": "2026-12-26 17:44:34",
   "heartbeat": "2026-12-20",
   "schedule": {
     "notified": {},
@@ -12,8 +12,8 @@
       "alerted_at": ""
     }
   },
-  "last_title": "🎄잔잔 힐링 클뜌마뜌🎄",
-  "last_title_notified_at": "2026-12-25T15:24:11.976447+00:00",
+  "last_title": "🎄저는 메이플에 대해 아무 것도 모르는 인간인데 이런 저도 메푸리를 잘 할 수 잇을까여🎄",
+  "last_title_notified_at": "",
   "guard": {
     "fails": 0,
     "first_fail_at": "",
