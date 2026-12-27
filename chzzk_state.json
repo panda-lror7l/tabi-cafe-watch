@@ -1,6 +1,6 @@
 {
-  "was_live": false,
-  "last_open_date": "2026-12-26 17:44:34",
+  "was_live": true,
+  "last_open_date": "2026-12-27 17:13:33",
   "heartbeat": "2026-12-27",
   "schedule": {
     "notified": {},
@@ -12,8 +12,8 @@
       "alerted_at": ""
     }
   },
-  "last_title": "🎄저는 메이플에 대해 아무 것도 모르는 인간인데 이런 저도 메푸리를 잘 할 수 잇을까여 명훈선생넴🎄",
-  "last_title_notified_at": "2026-12-26T10:32:10.570974+00:00",
+  "last_title": "🎄오느른 7시에 명조 광고 !🎄",
+  "last_title_notified_at": "",
   "guard": {
     "fails": 0,
     "first_fail_at": "",
