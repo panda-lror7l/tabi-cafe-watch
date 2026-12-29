@@ -1,6 +1,6 @@
 {
-  "was_live": false,
-  "last_open_date": "2026-12-27 17:13:33",
+  "was_live": true,
+  "last_open_date": "2026-12-29 14:58:50",
   "heartbeat": "2026-12-27",
   "schedule": {
     "notified": {},
@@ -12,8 +12,8 @@
       "alerted_at": ""
     }
   },
-  "last_title": "🎄오느른 명조",
-  "last_title_notified_at": "2026-12-27T14:02:13.881610+00:00",
+  "last_title": "야 ! 호 ! 야 ! 호 ! 야 ! 호 ! 야 ! 호 ! 야 ! 호 ! 야 ! 호 ! 야 ! 호 ! 야 ! 호 ! 야 ! 호 ! 야 ! 호 ! 야 ! 호 ! 야 ! 호 ! 야 !",
+  "last_title_notified_at": "",
   "guard": {
     "fails": 0,
     "first_fail_at": "",
