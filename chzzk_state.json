@@ -1,6 +1,6 @@
 {
-  "was_live": false,
-  "last_open_date": "2026-12-29 14:58:50",
+  "was_live": true,
+  "last_open_date": "2026-12-30 13:33:15",
   "heartbeat": "2026-12-27",
   "schedule": {
     "notified": {},
@@ -12,7 +12,7 @@
       "alerted_at": ""
     }
   },
-  "last_title": "야 ! 호 ! 야 ! 호 ! 야 ! 호 ! 야 ! 호 ! 야 ! 호 ! 야 ! 호 ! 야 ! 호 ! 야 ! 호 ! 야 ! 호 ! 야 ! 호 ! 야 ! 호 ! 야 ! 호 ! 야 !",
+  "last_title": "아으 배불러 아으 배불러 아으 배불러 아으 배불러 아으 배불러 아으 배불러 아으 배불러 아으 배불러 아으 배불러 아으 배불러 아으 배불러 아으 배불러 아으 배불러 아으 배불러 아으",
   "last_title_notified_at": "",
   "guard": {
     "fails": 0,
