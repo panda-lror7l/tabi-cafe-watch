@@ -1,6 +1,6 @@
 {
-  "was_live": false,
-  "last_open_date": "2026-12-31 16:25:15",
+  "was_live": true,
+  "last_open_date": "2027-01-01 06:52:03",
   "heartbeat": "2026-12-27",
   "schedule": {
     "notified": {},
@@ -12,8 +12,8 @@
       "alerted_at": ""
     }
   },
-  "last_title": "✨신년 기념 히나가 준비한 스텔 연말 컨텐츠 하기!✨",
-  "last_title_notified_at": "2026-12-31T10:47:07.851466+00:00",
+  "last_title": "✨해돋이 같이부쟈✨",
+  "last_title_notified_at": "",
   "guard": {
     "fails": 0,
     "first_fail_at": "",
